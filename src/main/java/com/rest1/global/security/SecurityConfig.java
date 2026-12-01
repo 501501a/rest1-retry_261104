@@ -28,7 +28,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/*/posts", "/api/*/posts/{id:\\d+}",
                                 "/api/*/posts/{postId:\\d+}/comments", "/api/*/posts/{postId:\\d+}/comments/{commentId:\\d+}").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/members/login", "/api/v1/members").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/members/logout").permitAll()
                         .anyRequest().authenticated()) // ④ 나머지는 전부 로그인 필요
                 .csrf(csrf -> csrf.disable()) // ⑤ 쿠키 세션 방식이 아니라서 끔
 

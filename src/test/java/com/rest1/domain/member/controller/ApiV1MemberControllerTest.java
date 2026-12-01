@@ -13,8 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @Transactional
@@ -162,6 +161,24 @@ class ApiV1MemberControllerTest {
                 .andExpect(content().string("로그인 후 이용해 주세요."));
 
     }
+
+    @Test
+    @DisplayName("로그아웃 후 옛 apiKey로 내 정보 조회 → 401")
+    void t10() throws Exception {
+        String oldApiKey = memberRepository.findByUsername("user1").get().getApiKey();
+
+        // ② 로그아웃 요청: DELETE + Authorization 헤더에 옛 apiKey → 200 기대
+        mvc.perform(delete("/api/v1/members/logout")
+                        .header("Authorization", "Bearer " + oldApiKey))
+                .andExpect(status().isOk());
+
+        // ③ 옛 apiKey만 실어서 내 정보 요청 → 401 기대
+        mvc.perform(get("/api/v1/members/me")
+                        .header("Authorization", "Bearer " + oldApiKey))
+                .andExpect(status().isUnauthorized());
+    }
+
+
 }
 
 

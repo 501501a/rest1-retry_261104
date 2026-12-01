@@ -45,6 +45,12 @@ public class MemberService {
         return member;
     }
 
+    @Transactional
+    public void logout(String username) {
+        Member member = memberRepository.findByUsername(username).orElseThrow(()-> new ServiceException(HttpStatus.NOT_FOUND, "회원 정보가 없습니다."));
+        member.renewApiKey();
+    }
+
     public String genAccessToken(Member member){
         return authTokenService.genAccessToken(member);
     }

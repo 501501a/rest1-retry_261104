@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @NoArgsConstructor
@@ -32,5 +33,9 @@ public class Member extends BaseEntity {
         this.password = password;
         this.nickname = nickname;
         this.apiKey = apiKey;
+    }
+
+    public void renewApiKey() {
+        this.apiKey = UUID.randomUUID().toString();
     }
 }
