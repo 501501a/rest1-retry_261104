@@ -10,8 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -75,5 +74,36 @@ class ApiV1PostControllerTest {
                 .andExpect(content().string("로그인 후 이용해 주세요."));
     }
 
+    @Test
+    @DisplayName("남의 글 수정 불가")
+    void t5() throws Exception {
+        mvc.perform(put("/api/v1/posts/{id}", 1)
+                        .header("Authorization", "Bearer " + memberRepository.findByUsername("user2").get().getApiKey())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title":"수정된 글",
+                                    "content":"수정된 내용"
+                                }
+                                """)
+                )
+                .andExpect(status().isForbidden())
+                .andExpect(content().string("1번 글 작성자가 아닙니다."));
+    }
 
+    @Test
+    @DisplayName("내 글 수정 가능")
+    void t6() throws Exception {
+        mvc.perform(put("/api/v1/posts/{id}", 1)
+                        .header("Authorization", "Bearer " + memberRepository.findByUsername("user1").get().getApiKey())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title":"수정된 글",
+                                    "content":"수정된 내용"
+                                }
+                                """)
+                )
+                .andExpect(status().isOk());
+    }
 }

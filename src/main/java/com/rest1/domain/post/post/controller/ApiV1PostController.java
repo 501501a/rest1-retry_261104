@@ -65,7 +65,10 @@ public class ApiV1PostController {
             @PathVariable Long id,
             @RequestBody PostModifyReqBody reqBody
     ) {
-        Post post = postService.modify(id, reqBody.title(), reqBody.content());
+        String findName = SecurityContextHolder.getContext().getAuthentication().getName();
+        Member actor = memberService.findByUsername(findName).get();
+
+        Post post = postService.modify(id, actor, reqBody.title(), reqBody.content());
         return new PostDetailDto(post);
     }
 

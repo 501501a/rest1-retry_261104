@@ -3,7 +3,9 @@ package com.rest1.domain.post.post.service;
 import com.rest1.domain.member.entity.Member;
 import com.rest1.domain.post.post.entity.Post;
 import com.rest1.domain.post.post.repository.PostRepository;
+import com.rest1.global.exception.ServiceException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,8 +36,11 @@ public class PostService {
     }
 
     @Transactional
-    public Post modify(Long id, String title, String content) {
+    public Post modify(Long id, Member author ,String title, String content) {
         Post post = findPost(id);
+        if (!(post.getAuthor().getId().equals(author.getId()))){
+            throw new ServiceException(HttpStatus.FORBIDDEN, "%d번 글 작성자가 아닙니다.".formatted(id));
+        }
         post.modify(title, content);
         return post;
     }
