@@ -106,4 +106,23 @@ class ApiV1PostControllerTest {
                 )
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("남의 글 삭제 불가")
+    void t7() throws Exception {
+        mvc.perform(delete("/api/v1/posts/{id}", 1)
+                        .header("Authorization", "Bearer " + memberRepository.findByUsername("user2").get().getApiKey())
+                )
+                .andExpect(status().isForbidden())
+                .andExpect(content().string("1번 글 작성자가 아닙니다."));
+    }
+
+    @Test
+    @DisplayName("내 글 삭제 가능")
+    void t8() throws Exception {
+        mvc.perform(delete("/api/v1/posts/{id}", 1)
+                        .header("Authorization", "Bearer " + memberRepository.findByUsername("user1").get().getApiKey())
+                )
+                .andExpect(status().isOk());
+    }
 }

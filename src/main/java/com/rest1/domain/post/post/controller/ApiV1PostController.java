@@ -76,7 +76,10 @@ public class ApiV1PostController {
     public String delete(
             @PathVariable Long id
     ) {
-        postService.delete(id);
+        String findName = SecurityContextHolder.getContext().getAuthentication().getName();
+        Member actor = memberService.findByUsername(findName).get();
+
+        postService.delete(id, actor);
         return "삭제완료";
     }
 }
