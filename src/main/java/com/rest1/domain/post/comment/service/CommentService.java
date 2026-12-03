@@ -20,24 +20,6 @@ public class CommentService {
     private final PostService postService;
     private final CommentRepository commentRepository;
 
-    @Transactional
-    public CommentDto write(Member author, Long id, String content) {
-        Post targetPost = postService.findById(id);
-        Comment comment = new Comment(targetPost, author, content);
-        Comment savedComment = commentRepository.save(comment);
-        CommentDto commentDto = new CommentDto(savedComment);
-        return commentDto;
-    }
-
-    @Transactional
-    public CommentDto modify(Long postId, Long commentId, String content) {
-        Comment comment = findCommentOfPost(postId, commentId);
-
-        comment.modify(content);
-        CommentDto commentDto = new CommentDto(comment);
-        return commentDto;
-    }
-
     @Transactional(readOnly = true)
     public List<CommentDto> getComments(Long postId) {
         Post post = postService.findById(postId);
@@ -56,9 +38,30 @@ public class CommentService {
     }
 
     @Transactional
-    public void deleteComment(Long postId, Long commentId) {
+    public CommentDto write(Member author, Long id, String content) {
+        Post targetPost = postService.findById(id);
+        Comment comment = new Comment(targetPost, author, content);
+        Comment savedComment = commentRepository.save(comment);
+        CommentDto commentDto = new CommentDto(savedComment);
+        return commentDto;
+    }
+
+    @Transactional
+    public CommentDto modify(Long postId, Long commentId, Member author, String content) {
         Comment comment = findCommentOfPost(postId, commentId);
 
+        comment.checkIsAuthor(author);
+        comment.modify(content);
+
+        CommentDto commentDto = new CommentDto(comment);
+        return commentDto;
+    }
+
+    @Transactional
+    public void delete(Long postId, Long commentId, Member author) {
+        Comment comment = findCommentOfPost(postId, commentId);
+
+        comment.checkIsAuthor(author);
         commentRepository.delete(comment);
     }
 
