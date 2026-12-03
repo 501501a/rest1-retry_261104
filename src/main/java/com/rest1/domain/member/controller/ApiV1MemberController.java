@@ -4,6 +4,7 @@ import com.rest1.domain.member.dto.MemberDto;
 import com.rest1.domain.member.dto.MemberLoginDto;
 import com.rest1.domain.member.entity.Member;
 import com.rest1.domain.member.service.MemberService;
+import com.rest1.global.rq.Rq;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class ApiV1MemberController {
 
     private final MemberService memberService;
+    private final Rq rq;
 
     record MemberJoinReqBody(
             @NotBlank
@@ -59,9 +61,7 @@ public class ApiV1MemberController {
 
     @GetMapping("/api/v1/members/me")
     public MemberDto me(){
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        Member member = memberService.findByUsername(username).get();
-        return new MemberDto(member);
+        return new MemberDto(rq.getActor());
     }
 
 }

@@ -1,13 +1,11 @@
 package com.rest1.domain.post.comment.controller;
 
-import com.rest1.domain.member.entity.Member;
-import com.rest1.domain.member.service.MemberService;
 import com.rest1.domain.post.comment.dto.CommentDto;
 import com.rest1.domain.post.comment.service.CommentService;
+import com.rest1.global.rq.Rq;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,7 +15,7 @@ import java.util.List;
 public class ApiV1CommentController {
 
     private final CommentService commentService;
-    private final MemberService memberService;
+    private final Rq rq;
 
     @GetMapping("/api/v1/posts/{postId}/comments")
     public List<CommentDto> list(
@@ -44,10 +42,7 @@ public class ApiV1CommentController {
             @PathVariable Long postId,
             @Valid @RequestBody PostCommentsReqBody reqBody
     ) {
-        String findName = SecurityContextHolder.getContext().getAuthentication().getName();
-        Member actor = memberService.findByUsername(findName).get();
-
-        return commentService.write(actor, postId, reqBody.content());
+        return commentService.write(rq.getActor(), postId, reqBody.content());
     }
 
     record PostCommentModifyReqBody(
@@ -61,10 +56,7 @@ public class ApiV1CommentController {
             @PathVariable Long id,
             @Valid @RequestBody PostCommentModifyReqBody reqBody
     ) {
-        String findName = SecurityContextHolder.getContext().getAuthentication().getName();
-        Member actor = memberService.findByUsername(findName).get();
-
-        return commentService.modify(postId, id, actor, reqBody.content());
+        return commentService.modify(postId, id, rq.getActor(), reqBody.content());
     }
 
     @DeleteMapping("/api/v1/posts/{postId}/comments/{id}")
@@ -72,10 +64,8 @@ public class ApiV1CommentController {
             @PathVariable Long postId,
             @PathVariable Long id
     ) {
-        String findName = SecurityContextHolder.getContext().getAuthentication().getName();
-        Member actor = memberService.findByUsername(findName).get();
 
-        commentService.delete(postId, id, actor);
+        commentService.delete(postId, id, rq.getActor());
         return "삭제 완료";
     }
 }
