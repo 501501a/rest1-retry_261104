@@ -18,7 +18,8 @@ public class AuthTokenService {
         return Ut.jwt.toString(secretKey, expireTime,
                 Map.of("id", member.getId(),
                         "username", member.getUsername(),
-                        "nickname", member.getNickname()
+                        "nickname", member.getNickname(),
+                        "role", member.getRole().name()
                 )
         );
     }

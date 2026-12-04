@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -53,8 +54,10 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
 
         // ④ 사원증 통과 → payload에서 username 꺼냄 (DB 조회 없음)
         String username = "";
+        String role = null;
         if (payload != null){
             username = (String) payload.get("username");
+            role = (String) payload.get("role");
         }
 
         // ⑤ 아직 username 없음(토큰 없음/만료) → apiKey로 DB에서 회원 찾기
@@ -62,6 +65,7 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
             Member member = memberService.findByApiKey(apiKey).orElse(null);
             if (member != null){
                 username = member.getUsername();
+                role = member.getRole().name();
             }
         }
 
@@ -76,7 +80,7 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
         UserDetails user = new User(
                 username,
                 "",
-                List.of()
+                List.of(new SimpleGrantedAuthority("ROLE_"+role) )
         );
 
         Authentication authentication = new UsernamePasswordAuthenticationToken(

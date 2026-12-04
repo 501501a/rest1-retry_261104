@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,5 +66,9 @@ public class MemberService {
 
     public Map<String, Object> payloadOrNull(String token){
         return authTokenService.payloadOrNull(token);
+    }
+
+    public List<Member> findAll() {
+        return memberRepository.findAll();
     }
 }
