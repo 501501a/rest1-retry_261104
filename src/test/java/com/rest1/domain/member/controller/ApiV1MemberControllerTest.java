@@ -178,7 +178,16 @@ class ApiV1MemberControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    @DisplayName("apiKey 맞으면 만료된 토큰 재발급")
+    void t11() throws Exception {
+        String ApiKey = memberRepository.findByUsername("user1").get().getApiKey();
 
+        mvc.perform(get("/api/v1/members/me")
+                        .header("Authorization", "Bearer " + ApiKey + " " + "oldAccessToke"))
+                .andExpect(status().isOk())
+                .andExpect(header().exists("accessToken"));
+    }
 }
 
 

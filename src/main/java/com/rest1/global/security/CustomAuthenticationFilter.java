@@ -66,6 +66,8 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
             if (member != null){
                 username = member.getUsername();
                 role = member.getRole().name();
+                String accessToken = memberService.genAccessToken(member);
+                response.setHeader("accessToken", accessToken);
             }
         }
 
