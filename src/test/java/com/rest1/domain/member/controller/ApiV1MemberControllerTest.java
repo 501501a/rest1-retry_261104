@@ -188,6 +188,17 @@ class ApiV1MemberControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().exists("accessToken"));
     }
+
+    @Test
+    @DisplayName("토큰이 없으면 재발급 안하기")
+    void t12() throws Exception {
+        String ApiKey = memberRepository.findByUsername("user1").get().getApiKey();
+
+        mvc.perform(get("/api/v1/members/me")
+                        .header("Authorization", "Bearer " + ApiKey + " "))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("accessToken"));
+    }
 }
 
 

@@ -33,7 +33,7 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         // ① 헤더가 없거나 "Bearer "로 시작 안 하면 → 손님으로 그냥 통과 (로그인 필요한 곳이면 나중에 401)
         String header = request.getHeader("Authorization");
-        if (header == null || !header.startsWith("Bearer ")){
+        if (header == null || !header.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -44,10 +44,14 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
         String[] tokens = credentials.split(" ");
         String apiKey = tokens[0];
 
+        boolean isAccessTokenExists = false;
+        if (1 < tokens.length) {
+            isAccessTokenExists = true;
+        }
         // ③ accessToken이 있으면 JWT 검사 → 유효하면 payload(안에 id, username), 만료·위조면 null
         Map<String, Object> payload = null;
 
-        if (1 < tokens.length){
+        if (isAccessTokenExists) {
             String accessToken = tokens[1];
             payload = memberService.payloadOrNull(accessToken);
         }
@@ -55,24 +59,27 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
         // ④ 사원증 통과 → payload에서 username 꺼냄 (DB 조회 없음)
         String username = "";
         String role = null;
-        if (payload != null){
+        if (payload != null) {
             username = (String) payload.get("username");
             role = (String) payload.get("role");
         }
 
         // ⑤ 아직 username 없음(토큰 없음/만료) → apiKey로 DB에서 회원 찾기
-        if (username.isEmpty()){
+        if (username.isEmpty()) {
             Member member = memberService.findByApiKey(apiKey).orElse(null);
-            if (member != null){
+            if (member != null) {
                 username = member.getUsername();
                 role = member.getRole().name();
-                String accessToken = memberService.genAccessToken(member);
-                response.setHeader("accessToken", accessToken);
+                // 토큰 보냈는 실패했으면 재발급
+                if (isAccessTokenExists) {
+                    String accessToken = memberService.genAccessToken(member);
+                    response.setHeader("accessToken", accessToken);
+                }
             }
         }
 
         // ⑥ 둘 다 실패 → 손님으로 통과
-        if (username.isEmpty()){
+        if (username.isEmpty()) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -82,7 +89,7 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
         UserDetails user = new User(
                 username,
                 "",
-                List.of(new SimpleGrantedAuthority("ROLE_"+role) )
+                List.of(new SimpleGrantedAuthority("ROLE_" + role))
         );
 
         Authentication authentication = new UsernamePasswordAuthenticationToken(
