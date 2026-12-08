@@ -125,4 +125,29 @@ class ApiV1PostControllerTest {
                 )
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("로그인 없이 글 수정 불가")
+    void t9() throws Exception {
+        mvc.perform(put("/api/v1/posts/{id}", 1)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title":"수정된 글",
+                                    "content":"수정된 내용"
+                                }
+                                """)
+                )
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+    }
+
+    @Test
+    @DisplayName("로그인 없이 글 삭제 불가")
+    void t10() throws Exception {
+        mvc.perform(delete("/api/v1/posts/{id}", 1)
+                )
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+    }
 }

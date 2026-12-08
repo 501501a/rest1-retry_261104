@@ -43,4 +43,14 @@ class ApiAdmMemberControllerTest {
                 )
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("로그인 없이 회원 목록 조회 불가")
+    void t3() throws Exception {
+        mvc.perform(get("/api/v1/adm/members")
+                )
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+    }
+
 }

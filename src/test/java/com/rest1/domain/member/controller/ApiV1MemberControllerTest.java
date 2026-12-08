@@ -199,6 +199,48 @@ class ApiV1MemberControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().doesNotExist("accessToken"));
     }
+
+    @Test
+    @DisplayName("Bearer가 아닌 헤더로 내 정보 조회")
+    void t13() throws Exception {
+        mvc.perform(get("/api/v1/members/me")
+                .header("Authorization", "Basic abc"))
+
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+
+    }
+
+    @Test
+    @DisplayName("Bearer뒤가 비어 있는 헤더로 내 정보 조회")
+    void t14() throws Exception {
+        mvc.perform(get("/api/v1/members/me")
+                        .header("Authorization", "Bearer "))
+
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+
+    }
+
+    @Test
+    @DisplayName("로그인 없이 로그아웃 불가")
+    void t15() throws Exception {
+
+        mvc.perform(delete("/api/v1/members/logout"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+    }
+
+    @Test
+    @DisplayName("Bearer 틀린키  틀린 토큰")
+    void t16() throws Exception {
+        mvc.perform(get("/api/v1/members/me")
+                        .header("Authorization", "Bearer "+"apiKey-123"+ " " + 1232131))
+
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+
+    }
 }
 
 

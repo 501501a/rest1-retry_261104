@@ -105,4 +105,28 @@ class ApiV1CommentControllerTest {
                 )
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("로그인 없이 댓글 수정 불가")
+    void t7() throws Exception {
+        mvc.perform(put("/api/v1/posts/{postId}/comments/{id}", 1, 1)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "content":"수정된 댓글"
+                                }
+                                """)
+                )
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+    }
+
+    @Test
+    @DisplayName("로그인 없이 댓글 삭제 불가")
+    void t8() throws Exception {
+        mvc.perform(delete("/api/v1/posts/{postId}/comments/{id}", 1, 1)
+                )
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().string("로그인 후 이용해 주세요."));
+    }
 }
