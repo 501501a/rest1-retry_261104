@@ -35,5 +35,5 @@ logging:
 # 사용자 정의 설정 변수
 custom:
   jwt:
-    secretPattern: abcdefghijklmnopqrstuvwxyz1234567890abcdefghijklmnopqrstuvwxyz1234567890
+    secretPattern: ${JWT_SECRET}
     expiration: "#{15 * 60}" # 초 단위
