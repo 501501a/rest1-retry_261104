@@ -1,0 +1,22 @@
+# ① 이 작업의 이름 (Actions 탭에 이 이름으로 보여요)
+name: CI
+
+# ② 언제 실행할지: 어느 브랜치든 push하면
+on: push
+
+jobs:
+  test:                       # ③ 작업(job) 이름. 우리가 지어요
+    runs-on: ubuntu-latest    # ④ GitHub가 빌려주는 리눅스 컴퓨터에서 실행
+
+    steps:                    # ⑤ 그 컴퓨터에서 위에서부터 차례로 할 일
+      # ⑥ 내 저장소 코드를 그 컴퓨터로 내려받기 (git clone 같은 것)
+      - uses: actions/checkout@v4
+
+      # ⑦ 자바 설치
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin       # Dockerfile에서 쓴 이미지와 같은 회사의 JDK
+          java-version: 25         # 빈칸 1: 우리 프로젝트의 자바 버전
+
+      # ⑧ 테스트 실행
+      - run: ./gradlew test --no-daemon   # 빈칸 2: 테스트를 돌리는 task 이름
