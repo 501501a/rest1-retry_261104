@@ -17,6 +17,7 @@ jobs:
         with:
           distribution: temurin       # Dockerfile에서 쓴 이미지와 같은 회사의 JDK
           java-version: 25         # 빈칸 1: 우리 프로젝트의 자바 버전
+          cache: gradle
 
       # ⑧ 테스트 실행
       - run: ./gradlew test --no-daemon   # 빈칸 2: 테스트를 돌리는 task 이름
